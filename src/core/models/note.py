@@ -9,10 +9,11 @@ if TYPE_CHECKING:
     from . import User
 
 
-class Note(UUIDIdPkMixin, Base, TimestampMixin):
+class Note(Base, TimestampMixin):
     __tablename__ = "notes"
 
     title: Mapped[str]
     content: Mapped[str]
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"))
+
     user: Mapped["User"] = relationship(back_populates="notes")

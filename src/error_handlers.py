@@ -1,0 +1,120 @@
+import logging
+
+from asyncpg.exceptions._base import InterfaceError
+from fastapi import FastAPI, Request, status
+from fastapi.responses import ORJSONResponse
+from pydantic import ValidationError
+from sqlalchemy.exc import DatabaseError, OperationalError
+
+
+logger = logging.getLogger(__name__)
+
+
+def register_errors_handlers(app: FastAPI) -> None:
+
+    #######################
+    ### Pydantic errors ###
+    #######################
+
+    @app.exception_handler(ValidationError)
+    def handle_pydantic_validation_error(
+        request: Request,
+        exc: ValidationError,
+    ) -> ORJSONResponse:
+        return ORJSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            content={
+                "message": "Unhandled error",
+                "error": exc.errors(),
+            },
+        )
+
+    #######################
+    ### Use case errors ###
+    #######################
+
+    #########################
+    ### Connection errors ###
+    #########################
+    @app.exception_handler(DatabaseError)
+    def handle_db_error(
+        request: Request,
+        exc: DatabaseError,
+    ) -> ORJSONResponse:
+        log.error(
+            "Unhandled database error",
+            exc_info=exc,
+        )
+        return ORJSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "message": "An unexpected error has occurred. "
+                "Our admins are already working on it."
+            },
+        )
+
+    @app.exception_handler(OperationalError)
+    def handle_operational_error(
+        request: Request,
+        exc: OperationalError,
+    ) -> ORJSONResponse:
+        log.error(
+            "Database connection failed",
+            exc_info=exc,
+        )
+        return ORJSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "message": "Database is temporarily unavailable. Please try again later."
+            },
+        )
+
+    @app.exception_handler(ConnectionRefusedError)
+    def handle_connection_refused_error(
+        request: Request,
+        exc: ConnectionRefusedError,
+    ) -> ORJSONResponse:
+        log.error(
+            "Connection refused — likely DB is down",
+            exc_info=exc,
+        )
+        return ORJSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "message": "Cannot connect to database server.\\"
+                " Please contact support or try again later."
+            },
+        )
+
+    @app.exception_handler(InterfaceError)
+    def handle_asyncpg_error(
+        request: Request,
+        exc: InterfaceError,
+    ) -> ORJSONResponse:
+        log.error(
+            "Database connection failed",
+            exc_info=exc,
+        )
+        return ORJSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={
+                "message": "Database is temporarily unavailable. Please try again later."
+            },
+        )
+
+    ########################
+    ### Unhandled errors ###
+    ########################
+    @app.exception_handler(Exception)
+    def handle_unexpected_error(
+        request: Request,
+        exc: Exception,
+    ) -> ORJSONResponse:
+        log.exception("Unhandled internal server error")  # ← логируем весь traceback
+        return ORJSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={
+                "message": "An unexpected error has occurred. "
+                "Our administrators have been notified.",
+            },
+        )

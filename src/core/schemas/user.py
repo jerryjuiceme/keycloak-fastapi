@@ -1,0 +1,42 @@
+from src.core.schemas.base import CreateBaseModel, UpdateBaseModel
+
+from datetime import datetime
+from typing import Literal
+import uuid
+
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    EmailStr,
+    FileUrl,
+    HttpUrl,
+    Json,
+    field_serializer,
+)
+
+
+class UserCreate(CreateBaseModel):
+    email: EmailStr
+    email_verified: bool = False
+    name: str
+    preferred_username: str
+    given_name: str
+    family_name: str
+    notes: list
+
+
+class UserUpdate(UpdateBaseModel):
+    id: uuid.UUID
+    email: EmailStr | None = None
+    email_verified: bool | None = None
+    name: str | None = None
+    preferred_username: str | None = None
+    given_name: str | None = None
+    family_name: str | None = None
+    notes: list | None = None
+
+
+class UserRead(UserCreate):
+    id: uuid.UUID
+    created_at: datetime
+    updated_at: datetime

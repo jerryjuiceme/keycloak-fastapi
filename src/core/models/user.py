@@ -9,7 +9,7 @@ if TYPE_CHECKING:
     from . import Note
 
 
-class User(UUIDIdPkMixin, Base, TimestampMixin):
+class User(Base, TimestampMixin):
     __tablename__ = "users"
 
     email: Mapped[str] = mapped_column(unique=True)
@@ -18,4 +18,5 @@ class User(UUIDIdPkMixin, Base, TimestampMixin):
     preferred_username: Mapped[str]
     given_name: Mapped[str]
     family_name: Mapped[str]
+
     notes: Mapped[list["Note"]] = relationship(back_populates="user")

@@ -81,6 +81,7 @@ class Settings(BaseSettings):
     secret_key: str
     cors_origins: list[str]
     version: str
+    debug: bool = True
 
 
 @lru_cache

@@ -13,6 +13,7 @@ from sqlalchemy.orm import DeclarativeBase, Session
 
 from src.config import settings
 
+from .models.mixins import UUIDIdPkMixin
 
 DATABASE_PARAMS: dict[Any, Any] = {}
 
@@ -44,6 +45,7 @@ async def get_db_async() -> AsyncGenerator[AsyncSession, None]:
     finally:
         await session.close()
 
+
 async def get_db_request(request: Request) -> Session:
     """Get database session from request state."""
     session = request.state.db
@@ -52,7 +54,8 @@ async def get_db_request(request: Request) -> Session:
 
 SessionDep: Annotated["AsyncSession", Depends(get_db_request)]
 
-class Base(DeclarativeBase):
+
+class Base(UUIDIdPkMixin, DeclarativeBase):
     __abstract__ = True
 
     metadata = MetaData(naming_convention=settings.db.naming_convention)
