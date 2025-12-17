@@ -6,7 +6,7 @@ from src.core.repositories import NoteRepository, UserRepository
 from fastapi import Depends
 from src.exceptions import RecordNotFound, UseCaseBaseError, NoteServiceError  # type: ignore
 from sqlalchemy.exc import DatabaseError
-from src.core import schemas
+from src.core import schemas as sh
 
 logger = logging.getLogger(__name__)
 
@@ -15,11 +15,11 @@ logger = logging.getLogger(__name__)
 class UserService:
     repository: UserRepository
 
-    async def get_user(self, id: uuid.UUID) -> schemas.UserRead | None:
+    async def get_user(self, id: uuid.UUID) -> sh.UserRead | None:
         return await self.repository.get_by_id(id=id)
 
     async def check_and_create_user(
-        self, id: uuid.UUID, user_data: schemas.UserCreate
+        self, id: uuid.UUID, user_data: sh.UserCreate
     ) -> None:
         user = await self.get_user(id=id)
         if not user:

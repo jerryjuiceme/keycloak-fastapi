@@ -4,6 +4,7 @@ from contextlib import asynccontextmanager
 import asyncpg
 from fastapi import FastAPI
 from fastapi.responses import ORJSONResponse
+import httpx
 
 # from src.api import api_router as main_api_router
 from src.config import settings
@@ -19,10 +20,12 @@ from src.utils.string import name_to_snake
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
     set_logging()
+    http_client = httpx.AsyncClient()
     # startup
 
     yield
     # shutdown
+    await http_client.aclose()
     await dispose()
 
 

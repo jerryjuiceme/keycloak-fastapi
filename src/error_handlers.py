@@ -6,6 +6,8 @@ from fastapi.responses import ORJSONResponse
 from pydantic import ValidationError
 from sqlalchemy.exc import DatabaseError, OperationalError
 
+from src.exceptions import RecordNotFound, UseCaseBaseError  # type: ignore
+
 
 logger = logging.getLogger(__name__)
 
@@ -33,6 +35,20 @@ def register_errors_handlers(app: FastAPI) -> None:
     ### Use case errors ###
     #######################
 
+    @app.exception_handler(UseCaseBaseError)
+    def handle_use_case_error(
+        request: Request,
+        exc: UseCaseBaseError,
+    ) -> ORJSONResponse:
+        logger.error("Unhandled use case error: %s", exc.detail, exc_info=exc)
+        return ORJSONResponse(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            content={
+                "message": "A server-side error occurred while processing your request.",
+                "detail": exc.detail,
+            },
+        )
+
     #########################
     ### Connection errors ###
     #########################
@@ -41,7 +57,7 @@ def register_errors_handlers(app: FastAPI) -> None:
         request: Request,
         exc: DatabaseError,
     ) -> ORJSONResponse:
-        log.error(
+        logger.error(
             "Unhandled database error",
             exc_info=exc,
         )
@@ -58,7 +74,7 @@ def register_errors_handlers(app: FastAPI) -> None:
         request: Request,
         exc: OperationalError,
     ) -> ORJSONResponse:
-        log.error(
+        logger.error(
             "Database connection failed",
             exc_info=exc,
         )
@@ -74,7 +90,7 @@ def register_errors_handlers(app: FastAPI) -> None:
         request: Request,
         exc: ConnectionRefusedError,
     ) -> ORJSONResponse:
-        log.error(
+        logger.error(
             "Connection refused — likely DB is down",
             exc_info=exc,
         )
@@ -91,7 +107,7 @@ def register_errors_handlers(app: FastAPI) -> None:
         request: Request,
         exc: InterfaceError,
     ) -> ORJSONResponse:
-        log.error(
+        logger.error(
             "Database connection failed",
             exc_info=exc,
         )
@@ -99,6 +115,21 @@ def register_errors_handlers(app: FastAPI) -> None:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             content={
                 "message": "Database is temporarily unavailable. Please try again later."
+            },
+        )
+
+    #########################
+    ### Records not found ###
+    #########################
+    @app.exception_handler(RecordNotFound)
+    def handle_record_not_found_error(
+        request: Request,
+        exc: RecordNotFound,
+    ) -> ORJSONResponse:
+        return ORJSONResponse(
+            status_code=status.HTTP_404_NOT_FOUND,
+            content={
+                "message": exc.detail,
             },
         )
 
@@ -110,7 +141,7 @@ def register_errors_handlers(app: FastAPI) -> None:
         request: Request,
         exc: Exception,
     ) -> ORJSONResponse:
-        log.exception("Unhandled internal server error")  # ← логируем весь traceback
+        logger.exception("Unhandled internal server error")  # ← логируем весь traceback
         return ORJSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={
