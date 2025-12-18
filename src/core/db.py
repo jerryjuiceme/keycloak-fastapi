@@ -1,8 +1,11 @@
 from collections.abc import AsyncGenerator
 from typing import Annotated, Any
+import uuid
 
 from fastapi import Depends, Request
 from sqlalchemy import MetaData
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
@@ -13,7 +16,6 @@ from sqlalchemy.orm import DeclarativeBase, Session
 
 from src.config import settings
 
-from .models.mixins import UUIDIdPkMixin
 
 DATABASE_PARAMS: dict[Any, Any] = {}
 
@@ -43,7 +45,9 @@ async def get_db_request(request: Request) -> Session:
 SessionDep: Annotated["AsyncSession", Depends(get_db_request)]
 
 
-class Base(UUIDIdPkMixin, DeclarativeBase):
+class Base(DeclarativeBase):
     __abstract__ = True
+
+    id: Mapped[uuid.UUID]
 
     metadata = MetaData(naming_convention=settings.db.naming_convention)

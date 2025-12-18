@@ -9,8 +9,9 @@ if TYPE_CHECKING:
     from . import User
 
 
-class Note(Base, TimestampMixin):
+class Note(UUIDIdPkMixin, Base, TimestampMixin):
     __tablename__ = "notes"
+    
 
     title: Mapped[str]
     content: Mapped[str]

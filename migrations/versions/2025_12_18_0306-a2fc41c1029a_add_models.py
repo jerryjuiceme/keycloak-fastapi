@@ -1,8 +1,8 @@
-"""models_add
+"""add_models
 
-Revision ID: 3da928cc2ce2
+Revision ID: a2fc41c1029a
 Revises: f39aab3aad7f
-Create Date: 2025-12-17 18:44:56.295712
+Create Date: 2025-12-18 03:06:14.923206
 
 """
 
@@ -13,10 +13,11 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = "3da928cc2ce2"
+revision: str = "a2fc41c1029a"
 down_revision: Union[str, Sequence[str], None] = "f39aab3aad7f"
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
+
 
 TRIGGER_SQL_USERS = """
     CREATE TRIGGER update_updated_at_users
@@ -35,18 +36,13 @@ def upgrade() -> None:
     """Upgrade schema."""
     op.create_table(
         "users",
+        sa.Column("id", sa.UUID(), nullable=False),
         sa.Column("email", sa.String(), nullable=False),
         sa.Column("email_verified", sa.Boolean(), nullable=False),
         sa.Column("name", sa.String(), nullable=False),
         sa.Column("preferred_username", sa.String(), nullable=False),
         sa.Column("given_name", sa.String(), nullable=False),
         sa.Column("family_name", sa.String(), nullable=False),
-        sa.Column(
-            "id",
-            sa.UUID(),
-            server_default=sa.text("uuid_generate_v7()"),
-            nullable=False,
-        ),
         sa.Column(
             "created_at",
             sa.DateTime(timezone=True),
@@ -62,7 +58,6 @@ def upgrade() -> None:
         sa.PrimaryKeyConstraint("id", name=op.f("pk_users")),
         sa.UniqueConstraint("email", name=op.f("uq_users_email")),
     )
-
     op.execute(TRIGGER_SQL_USERS)
 
     op.create_table(
@@ -93,7 +88,6 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_notes")),
     )
-
     op.execute(TRIGGER_SQL_NOTES)
 
 
