@@ -158,7 +158,7 @@ class BaseRepository(Generic[ModelBaseType, ReadSchemaT, CreateSchemaT, UpdateSc
 
     async def delete(self: Self, id: uuid.UUID) -> None:
         stmt = Delete(self.model).where(self.model.id == id)
-        result = await self.session.execute(stmt)
+        await self.session.execute(stmt)
         await self.session.commit()
 
     async def delete_by_filter(self: Self, **kwargs: Callable) -> None:
