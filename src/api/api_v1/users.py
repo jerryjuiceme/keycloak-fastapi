@@ -3,10 +3,17 @@ from typing import Annotated
 import uuid
 from fastapi import APIRouter, Form, HTTPException
 
+from .dependencies import CurrentUserDep
 from src.core.schemas.message import ApiOutputMessage
-from src.core.schemas.user import UserCreate, UserCreateWithID, UserRead
+from src.core.schemas.user import (
+    UserCreate,
+    UserCreateWithID,
+    UserRead,
+    UserRequestUpdate,
+    UserUpdate,
+)
 from src.core.services import UserServiceDep
-from src.exceptions import UserAlreadyExistsException
+from src.exceptions import RecordNotFound, UserAlreadyExistsException
 
 
 router = APIRouter(prefix="/users", tags=["users"])
@@ -14,14 +21,42 @@ router = APIRouter(prefix="/users", tags=["users"])
 logger = logging.getLogger(__name__)
 
 
-@router.get("/users")
+@router.get("/")
 async def users(
     service: UserServiceDep,
 ) -> ApiOutputMessage[list[UserRead]]:
     users = await service.get_all_users()
     if not users:
-        return ApiOutputMessage(data=[], message="No users found")
-    return ApiOutputMessage(data=users, message="Users found")
+        return ApiOutputMessage(data=[], status="No users found")
+    return ApiOutputMessage(data=users, status="Users found")
+
+
+@router.get("/me")
+async def get_user_info(
+    user: CurrentUserDep,
+    service: UserServiceDep,
+) -> ApiOutputMessage[UserRead]:
+    existing_user = await service.get_user(id=user["sub"])
+    if not existing_user:
+        raise RecordNotFound(detail="User not found")
+    return ApiOutputMessage(data=existing_user, status="Ok")
+
+
+@router.patch("/{user_id}")
+async def update_user_info(
+    user: CurrentUserDep,
+    user_id: str,
+    user_data: UserRequestUpdate,
+    service: UserServiceDep,
+):
+    existing_user = await service.get_user(id=user["sub"])
+    if not existing_user:
+        raise RecordNotFound(detail="User not found")
+    new_user_data = user_data.model_dump()
+    new_user_data["id"] = user_id
+    user_to_update = UserUpdate.model_validate(new_user_data)
+    await service.update_user(user_id=user["sub"], user_update=user_to_update)
+    return {"status": "ok", "message": "User updated successfully"}
 
 
 @router.post("/register")

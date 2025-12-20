@@ -29,6 +29,14 @@ class UserService:
     async def get_all_users(self) -> list[sh.UserRead] | None:
         return await self.repository.get_all()
 
+    async def update_user(
+        self,
+        user_id: str | uuid.UUID,
+        user_update: sh.UserUpdate,
+    ) -> None:
+        u_id = self.check_uuid(user_id)
+        return await self.repository.update(update_object=user_update)
+
     async def delete_user(self, user_id: str | uuid.UUID) -> None:
         u_id = self.check_uuid(user_id)
         cur_user = await self.get_user(id=user_id)

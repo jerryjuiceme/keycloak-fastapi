@@ -39,13 +39,22 @@ class UserCreateWithID(UserCreate):
 
 class UserUpdate(UpdateBaseModel):
     id: uuid.UUID
-    email: EmailStr | None = None
-    email_verified: bool | None = None
+
     name: str | None = None
     preferred_username: str | None = None
     given_name: str | None = None
     family_name: str | None = None
     # notes: list | None = None
+
+
+class UserRequestUpdate(BaseModel):
+    name: str | None = None
+    preferred_username: str | None = None
+    given_name: str | None = None
+    family_name: str | None = None
+    # notes: list | None = None
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class UserRead(UserCreate):

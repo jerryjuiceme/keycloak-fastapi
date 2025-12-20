@@ -1,288 +1,290 @@
-const noteTitleInput = document.getElementById('note-title-input')
-const noteDescInput = document.getElementById('note-desc-input')
-const addNoteBtn = document.getElementById('add-note-btn')
-const notesList = document.getElementById('notes-list')
+// Input elements
+const noteTitleInput = document.getElementById('note-title-input');
+const noteDescInput = document.getElementById('note-desc-input');
+const addNoteBtn = document.getElementById('add-note-btn');
+const notesList = document.getElementById('notes-list');
 
-// Modal Elements
-const viewNoteModalElement = document.getElementById('viewNoteModal')
-const editNoteModalElement = document.getElementById('editNoteModal')
-const deleteConfirmModalElement = document.getElementById('deleteConfirmModal')
+// Modals
+const addNoteModalElement = document.getElementById('addNoteModal');
+const viewNoteModalElement = document.getElementById('viewNoteModal');
+const editNoteModalElement = document.getElementById('editNoteModal');
+const deleteConfirmModalElement = document.getElementById('deleteConfirmModal');
 
-// Modal BS Instances (initialize later)
-let viewNoteModal, editNoteModal, deleteConfirmModal
+let addNoteModal, viewNoteModal, editNoteModal, deleteConfirmModal;
 
-// Modal Content Elements
-const viewNoteTitle = document.getElementById('viewNoteTitle')
-const viewNoteDescription = document.getElementById('viewNoteDescription')
-const viewNoteDate = document.getElementById('viewNoteDate')
-const editNoteIdInput = document.getElementById('edit-note-id')
-const editNoteTitleInput = document.getElementById('edit-note-title')
-const editNoteDescriptionInput = document.getElementById(
-  'edit-note-description'
-)
-const saveEditBtn = document.getElementById('save-edit-btn')
-const deleteNoteIdInput = document.getElementById('delete-note-id')
-const confirmDeleteBtn = document.getElementById('confirm-delete-btn')
+// Modal UI components
+const viewNoteTitle = document.getElementById('viewNoteTitle');
+const viewNoteDescription = document.getElementById('viewNoteDescription');
+const viewNoteDate = document.getElementById('viewNoteDate');
+const editNoteIdInput = document.getElementById('edit-note-id');
+const editNoteTitleInput = document.getElementById('edit-note-title');
+const editNoteDescriptionInput = document.getElementById('edit-note-description');
+const saveEditBtn = document.getElementById('save-edit-btn');
+const deleteNoteIdInput = document.getElementById('delete-note-id');
+const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
 
-const NOTES_STORAGE_KEY = 'mimoNotes_v2'
-const loader = document.getElementById('loader')
+const loader = document.getElementById('loader');
 
+/**
+ * Format timestamp to readable string
+ */
 function formatNoteDate(timestamp) {
-  if (!timestamp) return ''
+  if (!timestamp) return '';
   try {
-    const date = new Date(timestamp)
-    return date.toLocaleString('ru-RU', {
+    const date = new Date(timestamp);
+    return date.toLocaleString('en-US', {
       day: '2-digit',
-      month: '2-digit',
+      month: 'short',
       year: 'numeric',
       hour: '2-digit',
       minute: '2-digit',
-    })
+    });
   } catch (e) {
-    console.error('Error formatting date:', e)
-    return 'Неверная дата'
+    console.error('Date formatting error:', e);
+    return 'Invalid Date';
   }
 }
 
 function showLoader() {
-  loader.classList.remove('d-none')
+  loader.classList.remove('d-none');
 }
 
 function hideLoader() {
-  loader.classList.add('d-none')
+  loader.classList.add('d-none');
 }
 
+/**
+ * API: Fetch all notes
+ */
 async function getNotes() {
   try {
-    showLoader()
-    const response = await fetch('api/v1/notes')
-    if (!response.ok) throw new Error('Ошибка получения заметок')
-    const data = await response.json()
-    return data.notes
+    showLoader();
+    const response = await fetch('/api/v1/notes');
+    if (!response.ok) throw new Error('Failed to fetch notes');
+    const data = await response.json();
+    return data.notes;
   } catch (error) {
-    console.error('Error fetching notes:', error)
-    return []
+    console.error('Error fetching notes:', error);
+    return [];
   } finally {
-    hideLoader()
+    hideLoader();
   }
 }
 
-async function saveNotes(notes) {
-  // Эта функция больше не нужна, так как мы сохраняем через API
+/**
+ * Creates the "+" card that triggers the add modal
+ */
+function createPlusCard() {
+    const colDiv = document.createElement('div');
+    colDiv.classList.add('col');
+    
+    colDiv.innerHTML = `
+        <div class="card h-100 note-plus" data-bs-toggle="modal" data-bs-target="#addNoteModal">
+            <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                <i class="bi bi-plus-circle mb-2" style="font-size: 2.5rem;"></i>
+                <span>Add New Note</span>
+            </div>
+        </div>
+    `;
+    return colDiv;
 }
 
+/**
+ * DOM: Create single note card
+ */
 function createNoteElement(note) {
-  const colDiv = document.createElement('div')
-  colDiv.classList.add('col')
+  const colDiv = document.createElement('div');
+  colDiv.classList.add('col');
 
-  const noteCard = document.createElement('div')
-  noteCard.classList.add('card', 'h-100', 'note')
-  noteCard.dataset.id = note.id
+  const noteCard = document.createElement('div');
+  noteCard.classList.add('card', 'h-100', 'note-card');
+  noteCard.dataset.id = note.id;
 
-  const cardBody = document.createElement('div')
-  cardBody.classList.add('card-body')
-  cardBody.style.cursor = 'pointer'
-  cardBody.addEventListener('click', () => showViewModal(note))
+  const cardBody = document.createElement('div');
+  cardBody.classList.add('card-body');
+  cardBody.addEventListener('click', () => showViewModal(note));
 
-  const title = document.createElement('h5')
-  title.classList.add('card-title', 'note-title')
-  title.textContent = note.title
-  title.title = note.title
+  const title = document.createElement('h5');
+  title.classList.add('card-title', 'note-title-main');
+  title.textContent = note.title;
 
-  const description = document.createElement('p')
-  description.classList.add('card-text', 'note-description')
-  description.textContent = note.content
+  const description = document.createElement('p');
+  description.classList.add('card-text', 'note-excerpt');
+  description.textContent = note.content;
 
-  const dateSpan = document.createElement('small')
-  dateSpan.classList.add('text-muted', 'd-block', 'mt-2', 'note-date')
-  dateSpan.textContent = `Создано: ${formatNoteDate(note.created_at)}`
+  const dateSpan = document.createElement('small');
+  dateSpan.classList.add('text-muted-custom', 'd-block', 'mt-2');
+  dateSpan.textContent = `Created: ${formatNoteDate(note.created_at)}`;
 
-  cardBody.appendChild(title)
-  cardBody.appendChild(description)
-  cardBody.appendChild(dateSpan)
+  cardBody.appendChild(title);
+  cardBody.appendChild(description);
+  cardBody.appendChild(dateSpan);
 
-  const cardFooter = document.createElement('div')
-  cardFooter.classList.add('card-footer', 'note-actions')
+  const cardFooter = document.createElement('div');
+  cardFooter.classList.add('card-footer', 'note-actions-bar');
 
-  const viewButton = document.createElement('button')
-  viewButton.classList.add('btn', 'btn-sm', 'btn-info', 'view-btn')
-  viewButton.innerHTML = '<i class="bi bi-eye"></i>'
-  viewButton.title = 'Просмотр'
-  viewButton.addEventListener('click', () => showViewModal(note))
+  const editButton = document.createElement('button');
+  editButton.classList.add('btn-action', 'edit');
+  editButton.innerHTML = '<i class="bi bi-pencil-square"></i>';
+  editButton.onclick = (e) => { e.stopPropagation(); showEditModal(note); };
 
-  const editButton = document.createElement('button')
-  editButton.classList.add('btn', 'btn-sm', 'btn-warning', 'edit-btn')
-  editButton.innerHTML = '<i class="bi bi-pencil"></i>'
-  editButton.title = 'Редактировать'
-  editButton.addEventListener('click', () => showEditModal(note))
+  const deleteButton = document.createElement('button');
+  deleteButton.classList.add('btn-action', 'delete');
+  deleteButton.innerHTML = '<i class="bi bi-trash3"></i>';
+  deleteButton.onclick = (e) => { e.stopPropagation(); showDeleteModal(note.id); };
 
-  const deleteButton = document.createElement('button')
-  deleteButton.classList.add('btn', 'btn-sm', 'btn-danger', 'delete-btn')
-  deleteButton.innerHTML = '<i class="bi bi-trash"></i>'
-  deleteButton.title = 'Удалить'
-  deleteButton.addEventListener('click', () => showDeleteModal(note.id))
+  cardFooter.appendChild(editButton);
+  cardFooter.appendChild(deleteButton);
 
-  cardFooter.appendChild(viewButton)
-  cardFooter.appendChild(editButton)
-  cardFooter.appendChild(deleteButton)
+  noteCard.appendChild(cardBody);
+  noteCard.appendChild(cardFooter);
+  colDiv.appendChild(noteCard);
 
-  noteCard.appendChild(cardBody)
-  noteCard.appendChild(cardFooter)
-
-  colDiv.appendChild(noteCard)
-
-  return colDiv
+  return colDiv;
 }
 
+/**
+ * DOM: Render list of notes
+ */
 async function renderNotes() {
-  const notes = await getNotes()
-  notesList.innerHTML = ''
-  if (notes.length === 0) {
-    const emptyMsg = document.createElement('p')
-    emptyMsg.classList.add('empty-notes-message')
-    emptyMsg.textContent = 'Заметок пока нет. Добавьте первую!'
-    notesList.appendChild(emptyMsg)
-  } else {
-    notes.forEach((note) => {
-      const noteElement = createNoteElement(note)
-      notesList.appendChild(noteElement)
-    })
-  }
+  const notes = await getNotes();
+  notesList.innerHTML = '';
+  
+  // Always add the Plus card first
+  notesList.appendChild(createPlusCard());
+
+  notes.forEach((note) => {
+    const noteElement = createNoteElement(note);
+    notesList.appendChild(noteElement);
+  });
 }
 
 function showViewModal(note) {
-  viewNoteTitle.textContent = note.title
-  viewNoteDescription.textContent = note.content
-  viewNoteDate.textContent = `Создано: ${formatNoteDate(note.created_at)}`
-  viewNoteModal.show()
+  viewNoteTitle.textContent = note.title;
+  viewNoteDescription.textContent = note.content;
+  viewNoteDate.textContent = `Created: ${formatNoteDate(note.created_at)}`;
+  viewNoteModal.show();
 }
 
 function showEditModal(note) {
-  editNoteIdInput.value = note.id
-  editNoteTitleInput.value = note.title
-  editNoteDescriptionInput.value = note.content
-  editNoteModal.show()
+  editNoteIdInput.value = note.id;
+  editNoteTitleInput.value = note.title;
+  editNoteDescriptionInput.value = note.content;
+  editNoteModal.show();
 }
 
 function showDeleteModal(noteId) {
-  deleteNoteIdInput.value = noteId
-  deleteConfirmModal.show()
+  deleteNoteIdInput.value = noteId;
+  deleteConfirmModal.show();
 }
 
+/**
+ * API: Update existing note
+ */
 async function handleSaveNoteChanges() {
-  const id = editNoteIdInput.value
-  const newTitle = editNoteTitleInput.value.trim()
-  const newDescription = editNoteDescriptionInput.value.trim()
+  const id = editNoteIdInput.value;
+  const newTitle = editNoteTitleInput.value.trim();
+  const newDescription = editNoteDescriptionInput.value.trim();
 
   if (!newTitle) {
-    alert('Заголовок не может быть пустым.')
-    editNoteTitleInput.focus()
-    return
+    alert('Title cannot be empty.');
+    return;
   }
 
   try {
-    showLoader()
+    showLoader();
     const response = await fetch(`/api/v1/notes/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        title: newTitle,
-        content: newDescription,
-      }),
-    })
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: newTitle, content: newDescription }),
+    });
 
-    if (!response.ok) throw new Error('Ошибка обновления заметки')
+    if (!response.ok) throw new Error('Update failed');
 
-    await renderNotes()
-    editNoteModal.hide()
+    await renderNotes();
+    editNoteModal.hide();
   } catch (error) {
-    console.error('Error updating note:', error)
-    alert('Ошибка при обновлении заметки')
-    editNoteModal.hide()
+    console.error('Update error:', error);
+    alert('Error updating note');
   } finally {
-    hideLoader()
+    hideLoader();
   }
 }
 
+/**
+ * API: Delete note
+ */
 async function handleConfirmDelete() {
-  const id = deleteNoteIdInput.value
+  const id = deleteNoteIdInput.value;
   try {
-    showLoader()
-    const response = await fetch(`/api/v1/notes/${id}`, {
-      method: 'DELETE',
-    })
+    showLoader();
+    const response = await fetch(`/api/v1/notes/${id}`, { method: 'DELETE' });
 
-    if (!response.ok) throw new Error('Ошибка удаления заметки')
+    if (!response.ok) throw new Error('Delete failed');
 
-    await renderNotes()
-    deleteConfirmModal.hide()
+    await renderNotes();
+    deleteConfirmModal.hide();
   } catch (error) {
-    console.error('Error deleting note:', error)
-    alert('Ошибка при удалении заметки')
-    deleteConfirmModal.hide()
+    console.error('Delete error:', error);
+    alert('Error deleting note');
   } finally {
-    hideLoader()
+    hideLoader();
   }
 }
 
+/**
+ * API: Create new note
+ */
 async function addNote() {
-  const title = noteTitleInput.value.trim()
-  const description = noteDescInput.value.trim()
+  const title = noteTitleInput.value.trim();
+  const description = noteDescInput.value.trim();
 
-  if (title) {
-    try {
-      showLoader()
-      const response = await fetch('/api/v1/notes', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          title: title,
-          content: description,
-        }),
-      })
+  if (!title) {
+    alert('Please enter a title.');
+    noteTitleInput.focus();
+    return;
+  }
 
-      if (!response.ok) throw new Error('Ошибка добавления заметки')
+  try {
+    showLoader();
+    const response = await fetch('/api/v1/notes', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ title: title, content: description }),
+    });
 
-      noteTitleInput.value = ''
-      noteDescInput.value = ''
-      await renderNotes()
-    } catch (error) {
-      console.error('Error adding note:', error)
-      alert('Ошибка при добавлении заметки')
-    } finally {
-      hideLoader()
-    }
-  } else {
-    alert('Пожалуйста, введите заголовок заметки.')
-    noteTitleInput.focus()
+    if (!response.ok) throw new Error('Creation failed');
+
+    noteTitleInput.value = '';
+    noteDescInput.value = '';
+    addNoteModal.hide();
+    await renderNotes();
+  } catch (error) {
+    console.error('Add error:', error);
+    alert('Error adding note');
+  } finally {
+    hideLoader();
   }
 }
 
+// Initializing application
 document.addEventListener('DOMContentLoaded', () => {
-  if (typeof bootstrap === 'undefined') {
-    console.error('Bootstrap Bundle not loaded!')
-    return
-  }
-  viewNoteModal = new bootstrap.Modal(viewNoteModalElement)
-  editNoteModal = new bootstrap.Modal(editNoteModalElement)
-  deleteConfirmModal = new bootstrap.Modal(deleteConfirmModalElement)
+  addNoteModal = new bootstrap.Modal(addNoteModalElement);
+  viewNoteModal = new bootstrap.Modal(viewNoteModalElement);
+  editNoteModal = new bootstrap.Modal(editNoteModalElement);
+  deleteConfirmModal = new bootstrap.Modal(deleteConfirmModalElement);
 
-  renderNotes()
-})
+  renderNotes();
+});
 
-addNoteBtn.addEventListener('click', addNote)
-saveEditBtn.addEventListener('click', handleSaveNoteChanges)
-confirmDeleteBtn.addEventListener('click', handleConfirmDelete)
+// Event Listeners
+addNoteBtn.addEventListener('click', addNote);
+saveEditBtn.addEventListener('click', handleSaveNoteChanges);
+confirmDeleteBtn.addEventListener('click', handleConfirmDelete);
 
-// Добавляем обработчик для кнопки выхода
-document
-  .querySelector('a[href="/api/v1/logout"]')
-  .addEventListener('click', (e) => {
-    e.preventDefault()
-    showLoader()
-    window.location.href = '/api/v1/logout'
-  })
+// Logout handling
+document.querySelector('a[href="/api/v1/logout"]').addEventListener('click', (e) => {
+    e.preventDefault();
+    showLoader();
+    window.location.href = '/api/v1/logout';
+});

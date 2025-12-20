@@ -1,377 +1,235 @@
+:root {
+    --bg-dark: #0f111a;
+    --card-bg: rgba(25, 28, 41, 0.65);
+    --accent-color: #00d2ff;
+    --accent-glow: rgba(0, 210, 255, 0.3);
+    --text-main: #e2e8f0;
+    --text-muted: #94a3b8;
+    --glass-border: rgba(255, 255, 255, 0.1);
+}
+
 body {
-  font-family: 'Roboto', sans-serif;
-  background-color: #1a1a1a;
-  color: #e0e0e0;
-  background-image: linear-gradient(
-      rgba(26, 26, 26, 0.85),
-      rgba(26, 26, 26, 0.9)
-    ),
-    url('/a/56a3a43a-8326-4fb6-9808-4df6529979f3');
-  background-size: cover;
-  background-attachment: fixed;
-  background-position: center center;
-  line-height: 1.7;
-  margin: 0;
-  padding: 0;
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-dark);
+    color: var(--text-main);
+    margin: 0;
+    min-height: 100vh;
+    overflow-x: hidden;
 }
 
-header {
-  background-color: rgba(33, 37, 41, 0.85);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  color: #fff;
-  padding: 1.5rem 0;
-  text-align: center;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
-  border-bottom: 1px solid #343a40;
+/* Background Glows */
+.glow-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    overflow: hidden;
 }
 
-header h1 {
-  margin: 0;
-  font-weight: 300;
-  font-size: 2rem;
+.glow-1 {
+    position: absolute;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(131, 58, 180, 0.15) 0%, rgba(0,0,0,0) 70%);
+    top: -10%;
+    right: -5%;
 }
 
-main {
-  max-width: 1140px;
-  margin: 2.5rem auto;
-  padding: 0 1rem;
-  padding-top: 1rem;
-  padding-bottom: 2rem;
+.glow-2 {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(29, 78, 216, 0.1) 0%, rgba(0,0,0,0) 70%);
+    bottom: -10%;
+    left: -10%;
 }
 
-.note-input-container {
-  background-color: rgba(40, 44, 52, 0.85) !important;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  border: 1px solid #3a3f44;
-  color: #e0e0e0;
-  padding: 2rem;
-  border-radius: 12px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  margin-bottom: 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
+/* Navbar */
+.navbar-custom {
+    background: rgba(15, 17, 26, 0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--glass-border);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
 }
 
-.note-input-container .form-control {
-  background-color: #3a3f44;
-  color: #f8f9fa;
-  border: 1px solid #555c63;
-  border-radius: 6px;
-  padding: 0.6rem 0.9rem;
+.logo {
+    font-weight: 600;
+    letter-spacing: -1px;
+    font-size: 1.5rem;
 }
 
-.note-input-container .form-control::placeholder {
-  color: #9fa7b0;
-  opacity: 0.8;
+.text-accent {
+    color: var(--accent-color);
 }
 
-.note-input-container .form-control:focus {
-  background-color: #40454c;
-  color: #f8f9fa;
-  border-color: #78c0ff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+/* Buttons */
+.btn-primary-custom {
+    background-color: var(--accent-color);
+    border: none;
+    color: #000;
+    font-weight: 600;
+    padding: 0.5rem 1.2rem;
+    border-radius: 8px;
+    transition: all 0.3s ease;
 }
 
-#add-note-btn {
-  background-color: #0d6efd;
-  border-color: #0d6efd;
-  color: white;
-  border: none;
-  padding: 10px 20px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 0.95rem;
-  transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
-  align-self: flex-end;
-  font-weight: 500;
-  box-shadow: 0 2px 4px rgba(0, 123, 255, 0.2);
+.btn-primary-custom:hover {
+    background-color: #fff;
+    box-shadow: 0 0 15px var(--accent-glow);
+    transform: translateY(-2px);
 }
 
-#add-note-btn:hover {
-  background-color: #0b5ed7;
-  border-color: #0a58ca;
-  box-shadow: 0 3px 6px rgba(0, 123, 255, 0.3);
+.btn-outline-custom {
+    border: 1px solid var(--glass-border);
+    color: var(--text-main);
+    border-radius: 8px;
 }
 
-.note.card {
-  background-color: rgba(45, 49, 56, 0.85);
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-  border: 1px solid #3f444a;
-  color: #e0e0e0;
-  min-height: 200px;
-  display: flex;
-  flex-direction: column;
-  border-radius: 10px;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
-  justify-content: space-between;
-  transition: transform 0.25s ease-in-out, box-shadow 0.25s ease-in-out;
-  overflow: hidden;
+.btn-outline-custom:hover {
+    background: var(--glass-border);
+    color: #fff;
 }
 
-.note.card:hover {
-  transform: translateY(-5px) scale(1.02);
-  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.3);
+/* Cards */
+.note-card, .note-plus {
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--glass-border);
+    border-radius: 16px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
 }
 
-.note .card-body {
-  flex-grow: 1;
-  padding: 1.25rem;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+.note-card:hover {
+    transform: translateY(-8px) scale(1.02);
+    border-color: var(--accent-color);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
 }
 
-.note .card-title {
-  margin-bottom: 0.75rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  font-weight: 500;
-  color: #ffffff;
+.note-plus {
+    border: 2px dashed var(--glass-border);
+    background: transparent;
+    color: var(--text-muted);
 }
 
-.note .card-text {
-  font-size: 0.9rem;
-  flex-grow: 1;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 5;
-  -webkit-box-orient: vertical;
-  white-space: normal;
-  color: #b0b8c0;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  line-height: 1.6;
+.note-plus:hover {
+    border-color: var(--accent-color);
+    color: var(--accent-color);
+    background: rgba(0, 210, 255, 0.05);
 }
 
-.note-date {
-  font-size: 0.75rem;
-  color: #8a939c !important;
-  margin-top: auto;
-  padding-top: 0.75rem;
-  align-self: flex-start;
+.note-title-main {
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: 0.8rem;
 }
 
-.note .card-footer {
-  background-color: rgba(55, 60, 68, 0.5);
-  border-top: 1px solid #4a4f56;
-  padding: 0.75rem 1.25rem;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.6rem;
+.note-excerpt {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    white-space: pre-wrap;
 }
 
-.note-actions button {
-  padding: 0.35rem 0.7rem;
-  font-size: 0.85rem;
-  border-radius: 5px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  border: 1px solid transparent;
+.text-muted-custom {
+    color: #64748b;
+    font-size: 0.8rem;
 }
 
-.note-actions .view-btn {
-  background-color: #17a2b8;
-  border-color: #17a2b8;
-  color: white;
-}
-.note-actions .view-btn:hover {
-  background-color: #138496;
-  border-color: #117a8b;
-  transform: scale(1.05);
-}
-.note-actions .edit-btn {
-  background-color: #ffc107;
-  border-color: #ffc107;
-  color: #212529;
-}
-.note-actions .edit-btn:hover {
-  background-color: #e0a800;
-  border-color: #d39e00;
-  transform: scale(1.05);
-}
-.note-actions .delete-btn {
-  background-color: transparent;
-  border: 1px solid #dc3545;
-  color: #dc3545;
-}
-.note-actions .delete-btn:hover {
-  background-color: #dc3545;
-  border-color: #dc3545;
-  color: white;
-  transform: scale(1.05);
+/* Actions Bar */
+.note-actions-bar {
+    background: rgba(0, 0, 0, 0.2);
+    border-top: 1px solid var(--glass-border);
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 0.8rem 1.2rem;
 }
 
-footer {
-  text-align: center;
-  margin-top: 4rem;
-  padding: 1.5rem 0;
-  color: #9fa7b0;
-  background-color: rgba(33, 37, 41, 0.7);
-  font-size: 0.9rem;
-  border-top: 1px solid #343a40;
+.btn-action {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    transition: 0.2s;
 }
 
-.modal-content.bg-dark {
-  background-color: rgba(40, 44, 52, 0.95) !important;
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border: 1px solid #4a4f56;
-  border-radius: 10px;
-  box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+.btn-action.edit:hover { color: #fbbf24; }
+.btn-action.delete:hover { color: #ef4444; }
+
+/* Modals */
+.modal-content {
+    background: #161925;
+    border: 1px solid var(--glass-border);
+    border-radius: 20px;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
 }
 
-.modal-header {
-  border-bottom: 1px solid #4a4f56 !important;
-  padding: 1rem 1.5rem;
+.modal-header { border-bottom: 1px solid var(--glass-border); }
+.modal-footer { border-top: 1px solid var(--glass-border); }
+
+.form-control {
+    background: #0f111a;
+    border: 1px solid var(--glass-border);
+    color: #fff;
+    border-radius: 10px;
 }
 
-.modal-footer {
-  border-top: 1px solid #4a4f56 !important;
-  padding: 1rem 1.5rem;
+.form-control:focus {
+    background: #0f111a;
+    border-color: var(--accent-color);
+    color: #fff;
+    box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
 }
 
-.modal-title {
-  font-weight: 400;
-  color: #ffffff;
+/* Fix for Textarea stretching */
+textarea.form-control {
+    resize: vertical; /* Only allows vertical resizing */
+    min-height: 120px;
+    max-width: 100%; /* Prevents horizontal overflow */
 }
 
-.modal-body {
-  padding: 1.5rem;
-  color: #e0e0e0;
+.btn-secondary-custom {
+    background: #334155;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
 }
 
-#editNoteModal .form-control,
-#editNoteModal .form-control:focus {
-  background-color: #3a3f44;
-  color: #f8f9fa;
-  border: 1px solid #555c63;
-  border-radius: 6px;
-  padding: 0.6rem 0.9rem;
-}
-#editNoteModal .form-control::placeholder {
-  color: #9fa7b0;
-  opacity: 0.8;
-}
-#editNoteModal .form-control:focus {
-  border-color: #78c0ff;
-  box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+.btn-danger-custom {
+    background: #ef4444;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 0.5rem 1rem;
 }
 
-#viewNoteTitle {
-  font-size: 1.4rem;
-  font-weight: 500;
-  color: #ffffff;
-}
-
-#viewNoteDescription {
-  font-size: 1rem;
-  line-height: 1.7;
-  color: #ced4da;
-}
-
-#viewNoteDate {
-  font-size: 0.8rem;
-  color: #9fa7b0 !important;
-  margin-top: 1.5rem;
-}
-
-.modal .btn-secondary {
-  background-color: #6c757d;
-  border-color: #6c757d;
-}
-.modal .btn-secondary:hover {
-  background-color: #5a6268;
-  border-color: #545b62;
-}
-.modal .btn-success {
-  background-color: #198754;
-  border-color: #198754;
-}
-.modal .btn-success:hover {
-  background-color: #157347;
-  border-color: #146c43;
-}
-.modal .btn-danger {
-  background-color: #dc3545;
-  border-color: #dc3545;
-}
-.modal .btn-danger:hover {
-  background-color: #bb2d3b;
-  border-color: #b02a37;
-}
-
-.hidden {
-  display: none;
-}
-
-.empty-notes-message {
-  text-align: center;
-  font-size: 1.4rem;
-  color: #e0e0e0;
-  padding: 3rem;
-  background-color: rgba(45, 49, 56, 0.85);
-  border-radius: 12px;
-  margin: 2rem auto;
-  max-width: 600px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  border: 1px solid #3f444a;
-  backdrop-filter: blur(3px);
-  -webkit-backdrop-filter: blur(3px);
-}
-
-.btn-primary {
-  background-color: #0066cc;
-  border-color: #0066cc;
-}
-.btn-primary:hover {
-  background-color: #0052a3;
-  border-color: #0052a3;
-}
-.btn-outline-primary {
-  color: #0066cc;
-  border-color: #0066cc;
-}
-.btn-outline-primary:hover {
-  background-color: #0066cc;
-  border-color: #0066cc;
-}
-.text-primary {
-  color: #0066cc !important;
-}
-
-/* Loader styles */
 .loader-overlay {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 9999;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(15, 17, 26, 0.8);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    backdrop-filter: blur(4px);
 }
 
-.loader-spinner {
-  width: 50px;
-  height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid #3498db;
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
+.note-content-text {
+    white-space: pre-wrap;
+    line-height: 1.7;
+    color: var(--text-main);
 }
 
-@keyframes spin {
-  0% {
-    transform: rotate(0deg);
-  }
-  100% {
-    transform: rotate(360deg);
-  }
+.accent-text {
+    color: var(--accent-color);
 }

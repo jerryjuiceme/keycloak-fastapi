@@ -19,7 +19,7 @@ class ApiOutputMessage(OutputApiSchema, Generic[T]):
     """
 
     data: T
-    message: str
+    status: str
 
     model_config = ConfigDict(
         alias_generator=AliasGenerator(serialization_alias=to_camel),
