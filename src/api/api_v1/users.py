@@ -48,7 +48,7 @@ async def update_user_info(
     user_id: str,
     user_data: UserRequestUpdate,
     service: UserServiceDep,
-):
+) -> dict:
     existing_user = await service.get_user(id=user["sub"])
     if not existing_user:
         raise RecordNotFound(detail="User not found")
