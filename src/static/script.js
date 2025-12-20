@@ -1,18 +1,29 @@
-// Input elements
+// UI Elements
 const noteTitleInput = document.getElementById('note-title-input');
 const noteDescInput = document.getElementById('note-desc-input');
 const addNoteBtn = document.getElementById('add-note-btn');
 const notesList = document.getElementById('notes-list');
 
 // Modals
+const userProfileModalElement = document.getElementById('userProfileModal');
 const addNoteModalElement = document.getElementById('addNoteModal');
 const viewNoteModalElement = document.getElementById('viewNoteModal');
 const editNoteModalElement = document.getElementById('editNoteModal');
 const deleteConfirmModalElement = document.getElementById('deleteConfirmModal');
 
-let addNoteModal, viewNoteModal, editNoteModal, deleteConfirmModal;
+let userProfileModal, addNoteModal, viewNoteModal, editNoteModal, deleteConfirmModal;
 
-// Modal UI components
+// Profile Elements
+const openProfileBtn = document.getElementById('open-profile-btn');
+const saveProfileBtn = document.getElementById('save-profile-btn');
+const profileUserId = document.getElementById('profile-user-id');
+const profileEmail = document.getElementById('profile-email');
+const profileRegistered = document.getElementById('profile-registered');
+const profileName = document.getElementById('profile-name'); // Maps to 'name' (Nickname)
+const profileGivenName = document.getElementById('profile-given-name');
+const profileFamilyName = document.getElementById('profile-family-name');
+
+// Note Modal Elements
 const viewNoteTitle = document.getElementById('viewNoteTitle');
 const viewNoteDescription = document.getElementById('viewNoteDescription');
 const viewNoteDate = document.getElementById('viewNoteDate');
@@ -53,6 +64,69 @@ function hideLoader() {
   loader.classList.add('d-none');
 }
 
+// --- USER PROFILE FUNCTIONS ---
+
+/**
+ * API: Fetch current user info and show modal
+ */
+async function showProfileModal() {
+    try {
+        showLoader();
+        const response = await fetch('/api/v1/users/me');
+        if (!response.ok) throw new Error('Failed to fetch user info');
+        
+        const result = await response.json();
+        const user = result.data;
+
+        // Fill fields (mapping data to UI)
+        profileUserId.value = user.id;
+        profileEmail.value = user.email;
+        profileRegistered.value = formatNoteDate(user.created_at);
+        profileName.value = user.name || '';
+        profileGivenName.value = user.given_name || '';
+        profileFamilyName.value = user.family_name || '';
+
+        userProfileModal.show();
+    } catch (error) {
+        console.error('Error fetching profile:', error);
+        alert('Could not load profile information.');
+    } finally {
+        hideLoader();
+    }
+}
+
+/**
+ * API: Patch user info
+ */
+async function handleSaveProfile() {
+    const userId = profileUserId.value;
+    const payload = {
+        name: profileName.value.trim(),
+        given_name: profileGivenName.value.trim(),
+        family_name: profileFamilyName.value.trim()
+    };
+
+    try {
+        showLoader();
+        const response = await fetch(`/api/v1/users/${userId}`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        if (!response.ok) throw new Error('Failed to update profile');
+        
+        userProfileModal.hide();
+    } catch (error) {
+        console.error('Error updating profile:', error);
+        alert('Error saving profile changes.');
+    } finally {
+        hideLoader();
+    }
+}
+
+// --- NOTES FUNCTIONS ---
+
 /**
  * API: Fetch all notes
  */
@@ -71,13 +145,9 @@ async function getNotes() {
   }
 }
 
-/**
- * Creates the "+" card that triggers the add modal
- */
 function createPlusCard() {
     const colDiv = document.createElement('div');
     colDiv.classList.add('col');
-    
     colDiv.innerHTML = `
         <div class="card h-100 note-plus" data-bs-toggle="modal" data-bs-target="#addNoteModal">
             <div class="card-body d-flex flex-column justify-content-center align-items-center">
@@ -89,9 +159,6 @@ function createPlusCard() {
     return colDiv;
 }
 
-/**
- * DOM: Create single note card
- */
 function createNoteElement(note) {
   const colDiv = document.createElement('div');
   colDiv.classList.add('col');
@@ -143,14 +210,9 @@ function createNoteElement(note) {
   return colDiv;
 }
 
-/**
- * DOM: Render list of notes
- */
 async function renderNotes() {
   const notes = await getNotes();
   notesList.innerHTML = '';
-  
-  // Always add the Plus card first
   notesList.appendChild(createPlusCard());
 
   notes.forEach((note) => {
@@ -178,9 +240,6 @@ function showDeleteModal(noteId) {
   deleteConfirmModal.show();
 }
 
-/**
- * API: Update existing note
- */
 async function handleSaveNoteChanges() {
   const id = editNoteIdInput.value;
   const newTitle = editNoteTitleInput.value.trim();
@@ -211,17 +270,12 @@ async function handleSaveNoteChanges() {
   }
 }
 
-/**
- * API: Delete note
- */
 async function handleConfirmDelete() {
   const id = deleteNoteIdInput.value;
   try {
     showLoader();
     const response = await fetch(`/api/v1/notes/${id}`, { method: 'DELETE' });
-
     if (!response.ok) throw new Error('Delete failed');
-
     await renderNotes();
     deleteConfirmModal.hide();
   } catch (error) {
@@ -232,9 +286,6 @@ async function handleConfirmDelete() {
   }
 }
 
-/**
- * API: Create new note
- */
 async function addNote() {
   const title = noteTitleInput.value.trim();
   const description = noteDescInput.value.trim();
@@ -267,8 +318,9 @@ async function addNote() {
   }
 }
 
-// Initializing application
+// Initialization
 document.addEventListener('DOMContentLoaded', () => {
+  userProfileModal = new bootstrap.Modal(userProfileModalElement);
   addNoteModal = new bootstrap.Modal(addNoteModalElement);
   viewNoteModal = new bootstrap.Modal(viewNoteModalElement);
   editNoteModal = new bootstrap.Modal(editNoteModalElement);
@@ -278,11 +330,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Event Listeners
+openProfileBtn.addEventListener('click', showProfileModal);
+saveProfileBtn.addEventListener('click', handleSaveProfile);
 addNoteBtn.addEventListener('click', addNote);
 saveEditBtn.addEventListener('click', handleSaveNoteChanges);
 confirmDeleteBtn.addEventListener('click', handleConfirmDelete);
 
-// Logout handling
 document.querySelector('a[href="/api/v1/logout"]').addEventListener('click', (e) => {
     e.preventDefault();
     showLoader();

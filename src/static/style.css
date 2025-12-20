@@ -87,6 +87,8 @@ body {
     border: 1px solid var(--glass-border);
     color: var(--text-main);
     border-radius: 8px;
+    padding: 0.5rem 1.2rem;
+    transition: 0.2s;
 }
 
 .btn-outline-custom:hover {
@@ -190,11 +192,17 @@ body {
     box-shadow: 0 0 0 3px rgba(0, 210, 255, 0.15);
 }
 
-/* Fix for Textarea stretching */
+.form-control[readonly] {
+    background: rgba(0, 0, 0, 0.3);
+    border-color: transparent;
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
 textarea.form-control {
-    resize: vertical; /* Only allows vertical resizing */
+    resize: vertical;
     min-height: 120px;
-    max-width: 100%; /* Prevents horizontal overflow */
+    max-width: 100%;
 }
 
 .btn-secondary-custom {
