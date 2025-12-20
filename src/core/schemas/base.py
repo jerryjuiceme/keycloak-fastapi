@@ -91,3 +91,9 @@ class OutputApiSchema(BaseModel):
             serialization_alias=to_camel,
         )
     )
+
+
+class ErrorMessage(BaseModel):
+    """Error message schema."""
+
+    detail: str

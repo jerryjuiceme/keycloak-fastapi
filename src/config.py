@@ -17,6 +17,13 @@ class ModeConfig(BaseModel):
     mode: Literal["TEST", "DEV", "PROD"] = "DEV"
 
 
+class KeycloakConfig(BaseModel):
+    server_url: str
+    realm: str
+    client_id: str
+    client_secret: str
+
+
 class DatabaseConfig(BaseModel):
     host: str
     port: int
@@ -72,6 +79,7 @@ class Settings(BaseSettings):
     api: ApiPrefix = ApiPrefix()
     modeconf: ModeConfig
     db: DatabaseConfig
+    keycloak: KeycloakConfig
 
     base_dir: Path = BASE_DIR
 
@@ -82,6 +90,26 @@ class Settings(BaseSettings):
     cors_origins: list[str]
     version: str
     debug: bool = True
+
+    @property
+    def token_url(self) -> str:
+        return f"{self.keycloak.server_url}/realms/{self.keycloak.realm}/protocol/openid-connect/token"
+
+    @property
+    def auth_url(self) -> str:
+        return f"{self.keycloak.server_url}/realms/{self.keycloak.realm}/protocol/openid-connect/auth"
+
+    @property
+    def logout_url(self) -> str:
+        return f"{self.keycloak.server_url}/realms/{self.keycloak.realm}/protocol/openid-connect/logout"
+
+    @property
+    def userinfo_url(self) -> str:
+        return f"{self.keycloak.server_url}/realms/{self.keycloak.realm}/protocol/openid-connect/userinfo"
+
+    @property
+    def redirect_uri(self) -> str:
+        return f"{self.base_url}{self.api.prefix}{self.api.v1.prefix}/login/callback"
 
 
 @lru_cache

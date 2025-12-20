@@ -1,0 +1,84 @@
+body {
+  background: radial-gradient(circle at top, #1e293b, #020617);
+  font-family: Inter, system-ui, sans-serif;
+}
+
+#kc-page-title {
+  display: none;
+}
+
+.card-pf {
+  background: #020617;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0,0,0,.5);
+  border: 1px solid #1e293b;
+}
+
+.kc-logo-text {
+  display: none;
+}
+
+.login-pf-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+input[type="text"],
+input[type="password"],
+input[type="email"] {
+  background: #020617;
+  border: 1px solid #334155;
+  color: #e5e7eb;
+  border-radius: 10px;
+  padding: 12px;
+  width: 100%;
+  margin-bottom: 12px;
+}
+
+input:focus {
+  outline: none;
+  border-color: #38bdf8;
+}
+
+button[type="submit"] {
+  background: linear-gradient(135deg, #38bdf8, #6366f1);
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  font-weight: 600;
+  color: #020617;
+  cursor: pointer;
+  width: 100%;
+  margin-top: 12px;
+}
+
+button:hover {
+  opacity: .95;
+}
+
+.checkbox-container {
+  display: flex;
+  align-items: center;
+  margin-bottom: 12px;
+  color: #e5e7eb;
+}
+
+.checkbox-container input[type="checkbox"] {
+  margin-right: 8px;
+}
+
+.register-text {
+  text-align: center;
+  margin-top: 16px;
+  color: #e5e7eb;
+}
+
+.register-text a {
+  color: #38bdf8;
+  text-decoration: none;
+}
+
+.register-text a:hover {
+  text-decoration: underline;
+}

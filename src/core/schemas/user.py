@@ -19,10 +19,22 @@ class UserCreate(CreateBaseModel):
     email: EmailStr
     email_verified: bool = False
     name: str
-    preferred_username: str
-    given_name: str
-    family_name: str
-    notes: list
+    preferred_username: str | None = None
+    given_name: str | None = None
+    family_name: str | None = None
+    # notes: list | None = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class IdMixin(UserCreate):
+    id: uuid.UUID
+
+
+class UserCreateWithID(UserCreate):
+    id: uuid.UUID
+
+    # model_config = ConfigDict(from_attributes=True)
 
 
 class UserUpdate(UpdateBaseModel):
@@ -33,7 +45,7 @@ class UserUpdate(UpdateBaseModel):
     preferred_username: str | None = None
     given_name: str | None = None
     family_name: str | None = None
-    notes: list | None = None
+    # notes: list | None = None
 
 
 class UserRead(UserCreate):

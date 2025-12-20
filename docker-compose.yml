@@ -24,6 +24,8 @@ services:
       - keycloakdb
     ports:
       - 8080:8080
+    volumes:
+      - ./themes:/opt/keycloak/themes
     networks:
       - keycloak-network
 
@@ -35,6 +37,8 @@ services:
       POSTGRES_DB: keycloak
       POSTGRES_USER: keycloak
       POSTGRES_PASSWORD: password
+    ports:
+      - "5449:5432"
     networks:
       - keycloak-network
       

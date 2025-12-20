@@ -4,7 +4,6 @@ import uuid
 
 from fastapi import Depends, Request
 from sqlalchemy import MetaData
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
@@ -36,6 +35,18 @@ async def dispose() -> None:
     await async_engine.dispose()
 
 
+async def get_db_async() -> AsyncGenerator[AsyncSession, None]:
+    """
+    Get database session from direct dependency.
+
+    """
+    try:
+        async with async_session_factory() as session:
+            yield session
+    finally:
+        await session.close()
+
+
 async def get_db_request(request: Request) -> Session:
     """Get database session from request state."""
     session = request.state.db
@@ -43,6 +54,7 @@ async def get_db_request(request: Request) -> Session:
 
 
 SessionDep: Annotated["AsyncSession", Depends(get_db_request)]
+# SessionDep: Annotated["AsyncSession", Depends(get_db_async)]
 
 
 class Base(DeclarativeBase):

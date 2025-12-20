@@ -1,6 +1,6 @@
-from collections.abc import Callable, Sequence
-from typing import TYPE_CHECKING, Any, Generic, Protocol, Self, TypeVar, cast
 import uuid
+from collections.abc import Callable, Sequence
+from typing import TYPE_CHECKING, Generic, Self, TypeVar
 
 from fastapi import HTTPException
 from sqlalchemy import (
@@ -13,6 +13,7 @@ from sqlalchemy import (
     update,
 )
 
+from src.core.db import Base as BaseModelSQL
 from src.core.schemas.base import (
     BaseModel,
     CreateBaseModel,
@@ -20,7 +21,6 @@ from src.core.schemas.base import (
     PaginationResultSchema,
     UpdateBaseModel,
 )
-from src.core.db import Base as BaseModelSQL
 
 if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
@@ -119,7 +119,7 @@ class BaseRepository(Generic[ModelBaseType, ReadSchemaT, CreateSchemaT, UpdateSc
         await self.session.commit()
 
     async def create(self: Self, create_object: CreateSchemaT) -> ReadSchemaT | None:
-        model = self.model(**create_object.__dict__)
+        model = self.model(**create_object.model_dump())
         self.session.add(model)
         await self.session.flush()
         await self.session.commit()
@@ -140,7 +140,7 @@ class BaseRepository(Generic[ModelBaseType, ReadSchemaT, CreateSchemaT, UpdateSc
         stmt = (
             update(self.model)
             .where(self.model.id == update_object.id)
-            .values(**update_object.model_dump())
+            .values(**update_object.model_dump(exclude_none=True))
         )
 
         await self.session.execute(stmt)

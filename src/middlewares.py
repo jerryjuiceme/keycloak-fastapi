@@ -1,10 +1,8 @@
 from collections.abc import Awaitable, Callable
 import logging
-import time
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
-from starlette.middleware.base import BaseHTTPMiddleware
 
 from src.config import settings
 from src.core.db import async_session_factory
@@ -33,18 +31,6 @@ async def db_session_middleware(
 
 
 def register_middlewares(app: FastAPI) -> None:
-    @app.middleware("http")
-    async def log_new_requests(
-        request: Request,
-        call_next: CallNext,
-    ) -> Response:
-        logger.info(
-            "Request %s to %s",
-            request.method,
-            # request.url,
-            request.url.path,
-        )
-        return await call_next(request)
 
     app.middleware("http")(db_session_middleware)
 
@@ -52,6 +38,19 @@ def register_middlewares(app: FastAPI) -> None:
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=[
+            "GET",
+            "POST",
+            "OPTIONS",
+            "DELETE",
+            "PATCH",
+            "PUT",
+        ],
+        allow_headers=[
+            "Content-Type",
+            "Set-Cookie",
+            "Access-Control-Allow-Headers",
+            "Access-Control-Allow-Origin",
+            "Authorization",
+        ],
     )

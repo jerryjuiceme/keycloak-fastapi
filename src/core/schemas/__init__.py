@@ -1,4 +1,4 @@
-from .user import UserCreate, UserRead, UserUpdate
+from .user import UserCreate, UserRead, UserUpdate, UserCreateWithID
 from .note import NoteCreate, NoteRead, NoteUpdate, AddNoteWithUser
 
 __all__ = [
@@ -9,4 +9,5 @@ __all__ = [
     "NoteRead",
     "NoteUpdate",
     "AddNoteWithUser",
+    "UserCreateWithID",
 ]
