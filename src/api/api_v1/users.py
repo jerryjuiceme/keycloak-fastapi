@@ -41,7 +41,7 @@ async def update_user_info(
     new_user_data = user_data.model_dump()
     new_user_data["id"] = user_id
     user_to_update = UserUpdate.model_validate(new_user_data)
-    await service.update_user(user_id=user["sub"], user_update=user_to_update)
+    await service.update_user(user_update=user_to_update)
     return {"status": "ok", "message": "User updated successfully"}
 
 

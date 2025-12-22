@@ -28,7 +28,7 @@ class UserService:
 
     async def update_user(
         self,
-        user_id: str | uuid.UUID,
+        # user_id: str | uuid.UUID,
         user_update: sh.UserUpdate,
     ) -> None:
         return await self.repository.update(update_object=user_update)
