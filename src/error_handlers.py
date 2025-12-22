@@ -1,5 +1,6 @@
 import logging
 
+
 from asyncpg.exceptions._base import InterfaceError
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import JSONResponse, RedirectResponse
@@ -9,7 +10,6 @@ from sqlalchemy.exc import DatabaseError, OperationalError
 from src.exceptions import (
     NoteNotPermittedError,
     RecordNotFound,
-    UseCaseBaseError,
     UserAlreadyExistsException,
 )
 from src.config import settings

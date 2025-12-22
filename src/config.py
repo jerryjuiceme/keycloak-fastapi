@@ -111,6 +111,9 @@ class Settings(BaseSettings):
     def redirect_uri(self) -> str:
         return f"{self.base_url}{self.api.prefix}{self.api.v1.prefix}/login/callback"
 
+    @property
+    def jwks_url(self) -> str:
+        return f"{self.keycloak.server_url}/realms/{self.keycloak.realm}/protocol/openid-connect/certs"
 
 @lru_cache
 def get_settings() -> Settings:

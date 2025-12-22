@@ -1,5 +1,4 @@
-from typing import TYPE_CHECKING, Literal
-import uuid
+from typing import TYPE_CHECKING
 
 from src.core.repositories.base import BaseRepository
 from src.core.schemas.note import NoteCreate, NoteRead, NoteUpdate

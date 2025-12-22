@@ -1,5 +1,5 @@
 from typing import Annotated
-from fastapi import APIRouter, Depends
+from fastapi import Depends
 from fastapi.responses import RedirectResponse
 
 
@@ -65,8 +65,8 @@ class CookieHelper:
         )
 
 
-async def get_helper() -> CookieHelper:
+async def get_cookie_helper() -> CookieHelper:
     return CookieHelper()
 
 
-CookieHelperDep = Annotated[CookieHelper, Depends(get_helper)]
+CookieHelperDep = Annotated[CookieHelper, Depends(get_cookie_helper)]

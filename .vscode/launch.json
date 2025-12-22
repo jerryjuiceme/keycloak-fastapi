@@ -6,7 +6,7 @@
 
   "configurations": [
     {
-      "name": "SingleUvicorn/FastApiKeycloak${fileBasename}",
+      "name": "SingleUnicorn/FastApiKeycloak${fileBasename}",
       "cwd": "${workspaceFolder}",
       "envFile": "${workspaceFolder}/.env",
       "type": "debugpy",
@@ -16,6 +16,25 @@
       "args": [
         "src.main:app",
         "--reload",
+        "--host",
+        "0.0.0.0",
+        "--port",
+        "8000"
+      ]
+    },
+    {
+      "name": "MultiUnicorn/FastApiKeycloak${fileBasename}",
+      "cwd": "${workspaceFolder}",
+      "envFile": "${workspaceFolder}/.env",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "uvicorn",
+      "justMyCode": true,
+      "args": [
+        "src.main:app",
+        // "--reload",
+        "--workers",
+        "4",
         "--host",
         "0.0.0.0",
         "--port",

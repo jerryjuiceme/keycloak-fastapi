@@ -1,9 +1,8 @@
 import uuid
-from sqlalchemy import ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import UUID
 from src.core.db import Base
-from src.core.models.mixins import TimestampMixin, UUIDIdPkMixin
+from src.core.models.mixins import TimestampMixin
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:

@@ -1,17 +1,12 @@
 from src.core.schemas.base import CreateBaseModel, UpdateBaseModel
 
 from datetime import datetime
-from typing import Literal
 import uuid
 
 from pydantic import (
     BaseModel,
     ConfigDict,
     EmailStr,
-    FileUrl,
-    HttpUrl,
-    Json,
-    field_serializer,
 )
 
 

@@ -5,7 +5,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from src.config import settings
-from src.core.schemas.user import UserCreate, UserCreateWithID
+from src.core.schemas.user import UserCreateWithID
 from src.core.services import UserServiceDep
 
 from .dependencies import KeycloakClientDep
@@ -25,8 +25,6 @@ async def login_callback(
     error: str | None = None,
     error_description: str | None = None,
 ) -> RedirectResponse:
-    logger.warning(f"Callback triggered with code: {code[:10]}...")  # type: ignore
-    logger.warning(f"Using redirect_uri: {settings.redirect_uri}")
     if error:
         logger.error(f"Keycloak error: {error}, description: {error_description}")
         raise HTTPException(status_code=401, detail="Authorization code is required")

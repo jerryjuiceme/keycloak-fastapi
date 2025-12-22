@@ -1,6 +1,6 @@
 from fastapi import Depends
-from src.core.db import get_db_request, get_db_async
-from typing import TYPE_CHECKING, Annotated, Literal
+from src.core.db import get_db_async
+from typing import TYPE_CHECKING, Annotated
 from src.core.repositories import NoteRepository, UserRepository
 
 if TYPE_CHECKING:
