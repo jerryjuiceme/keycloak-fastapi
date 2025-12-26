@@ -115,6 +115,7 @@ class Settings(BaseSettings):
     def jwks_url(self) -> str:
         return f"{self.keycloak.server_url}/realms/{self.keycloak.realm}/protocol/openid-connect/certs"
 
+
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # type: ignore

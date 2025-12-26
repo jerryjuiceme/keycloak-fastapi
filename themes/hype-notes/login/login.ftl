@@ -37,6 +37,9 @@
             <div id="kc-registration">
                 <span>New user? <a href="${url.registrationUrl}">Create an account</a></span>
             </div>
+            <p class="register-text">
+                Don't have an account? <a href="${url.registrationUrl}">Register</a>
+            </p>
         </#if>
     </#if>
 </@layout.registrationLayout>

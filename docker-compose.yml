@@ -56,19 +56,6 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
-#   app:
-#     build: .
-#     ports:
-#       - "8000:8000"
-#     environment:
-#       - KEYCLOAK_SERVER_URL=http://keycloak:8080
-#       - KEYCLOAK_REALM=master
-#       - KEYCLOAK_CLIENT_ID=fastapi-app
-#       - KEYCLOAK_CLIENT_SECRET=your-client-secret
-#     depends_on:
-#       - keycloak
-#     networks:
-#       - keycloak-network
 
 volumes:
   postgres_data:

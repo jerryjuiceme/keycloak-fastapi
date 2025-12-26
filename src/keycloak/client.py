@@ -83,7 +83,7 @@ class KeycloakClient:
                 signing_key.key,
                 algorithms=["RS256"],
                 audience="account",
-                options={"verify_exp": True, "verify_aud": False},
+                options={"verify_exp": True, "verify_aud": False, "verify_iss": False},
             )
             return payload
         except jwt.ExpiredSignatureError:
